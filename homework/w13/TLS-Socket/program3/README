@@ -1,0 +1,47 @@
+1. Library 
+sudo apt-get install libssl-dev openssl
+
+2. Certificate Process
+# 1. Create a Root Certificate Authority (CA)
+# Generate CA private key
+openssl genrsa -out ca.key 2048
+# Generate CA self-signed certificate (Valid for 1 year)
+# Subject: /CN=MyRootCA
+openssl req -x509 -new -nodes -key ca.key -sha256 -days 365 -out ca.crt -subj "/CN=MyRootCA"
+
+# 2. Create Server Certificate
+# Generate Server private key
+openssl genrsa -out server.key 2048
+# Generate Server Certificate Signing Request (CSR)
+# Subject: /CN=localhost (Important: CN usually matches the hostname/IP)
+openssl req -new -key server.key -out server.csr -subj "/CN=localhost"
+# Sign the Server CSR with the Root CA to create server.crt
+openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out server.crt -days 365 -sha256
+
+# 3. Create Client Certificate (For mTLS)
+# Generate Client private key
+openssl genrsa -out client.key 2048
+# Generate Client CSR
+# Subject: /CN=MyClient
+openssl req -new -key client.key -out client.csr -subj "/CN=MyClient"
+# Sign the Client CSR with the Root CA to create client.crt
+openssl x509 -req -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out client.crt -days 365 -sha256
+
+3. Compile
+gcc secure_server.c -o secure_server -lssl -lcrypto
+gcc secure_client.c -o secure_client -lssl -lcrypto
+
+4. Usage
+
+Case A: ( no SSL Verify)
+Server (0): ./secure_server 8443 0
+Client (0): ./secure_client 127.0.0.1 8443 0
+
+Case B: ( Normal case, client verify Server)
+
+Server (0): ./secure_server 8443 0
+Client (1): ./secure_client 127.0.0.1 8443 1
+
+Case C: ( Advanced case, Server also Verify client)
+Server (1): ./secure_server 8443 1
+Client (1): ./secure_client 127.0.0.1 8443 1

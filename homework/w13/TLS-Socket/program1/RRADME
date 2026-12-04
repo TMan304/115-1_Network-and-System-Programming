@@ -1,0 +1,7 @@
+gcc server_plain.c -o server_plain
+gcc client_plain.c -o client_plain
+
+# terminal 1
+./server_plain
+# terminal 2
+./client_plain

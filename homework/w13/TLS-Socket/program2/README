@@ -1,0 +1,12 @@
+1. Build certificate
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout server.key -out server.crt
+
+2. 
+gcc server_tls.c -o server_tls -lssl -lcrypto
+gcc client_tls.c -o client_tls -lssl -lcrypto
+
+3. 
+# terminal 1
+./server_tls
+# terminal 2
+./client_tls
